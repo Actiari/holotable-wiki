@@ -4,8 +4,8 @@
 
 ## Sources
 
-- Unit data, abilities, gear, requirements, farming locations, datacrons and guild modes come from the public game data in [swgoh-utils/gamedata](https://github.com/swgoh-utils/gamedata). The data is rebuilt by hand after a game update.
-- Icons are the game's own textures, extracted with [swgoh-utils/swgoh-ae2](https://github.com/swgoh-utils/swgoh-ae2).
+- Unit data, abilities, gear, requirements, farming locations, datacrons and guild modes come from the public game data in [swgoh-utils/gamedata](https://github.com/swgoh-utils/gamedata). A scheduled GitHub Actions workflow checks that repository twice a day and rebuilds the data when it has changed. The footer of each page gives the data version and the date of the build.
+- Icons are the game's own textures, extracted with [swgoh-utils/swgoh-ae2](https://github.com/swgoh-utils/swgoh-ae2). They are added separately from the data, so a unit that is new in an update can appear without a portrait for a while.
 - Articles are written for this wiki. Each cites its sources.
 
 ## Scope

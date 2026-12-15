@@ -43,4 +43,6 @@ Create a Markdown file in `content/` with a first line of `# Title`. The page is
 
 Unit pages, tables and the game data pages are built from the game data by `scripts/build.js`. Errors in them are fixed in that script, so report them as [issues](https://github.com/Actiari/holotable-wiki/issues).
 
+The files in `data/` are rewritten whenever the game data changes, by a workflow that runs twice a day, so they should not be edited by hand. The descriptions on the data file pages are the exception. They are kept in `content/data-files.json` and can be edited like an article.
+
 [[Category:Project pages]]

@@ -10,16 +10,34 @@ Live site: https://actiari.github.io/holotable-wiki/
 
 Then open http://localhost:8000.
 
-## Update after a game patch
+## Game data updates
+
+A GitHub Actions workflow, [update-data.yml](.github/workflows/update-data.yml), runs twice a day. It compares the latest commit of
+[swgoh-utils/gamedata](https://github.com/swgoh-utils/gamedata) with the commit recorded in `data/index.json`. When they differ it rebuilds
+`data/` with `scripts/build.js`, checks the result with `scripts/check-data.js` and commits it to `main`. GitHub Pages then publishes the commit.
+The check stops the update, and nothing is committed, when the build has far fewer units than before or when a file listed in the index is missing.
+The commit message says which units were added or removed.
+
+To run it yourself, open the Actions tab, choose "Update game data" and select Run workflow. "Dry run" builds and checks without committing,
+and "Force" rebuilds even when the game data has not changed.
+
+GitHub turns off scheduled workflows in a public repository after 60 days without activity. If that happens, enable the workflow again from the Actions tab.
+
+### Icons
+
+The workflow does not download icons. A unit that is new in an update shows a plain placeholder until its icons are added:
+
+1. Start [swgoh-ae2](https://github.com/swgoh-utils/swgoh-ae2) locally.
+2. Run `python scripts/fetch_icons.py <assetVersion> http://127.0.0.1:8123`. The `assetVersion` is in gamedata's `meta.json`.
+   It needs Pillow, downloads only the icons that are new and updates `data/missing-icons.json`.
+3. Commit `img/` and `data/missing-icons.json`.
+
+### Building by hand
 
 1. Clone https://github.com/swgoh-utils/gamedata next to this folder.
-2. `node --max-old-space-size=8192 scripts/build.js ../gamedata`
-3. Start [swgoh-ae2](https://github.com/swgoh-utils/swgoh-ae2) locally, then run
-   `python scripts/fetch_icons.py <assetVersion> http://127.0.0.1:8123`
-   (`assetVersion` is in gamedata's `meta.json`). Needs Pillow. Only new icons are downloaded.
-4. Commit `data/` and `img/`.
-
-The build replaces `data/`, so run step 3 again to recreate `data/missing-icons.json`.
+2. Run `node --max-old-space-size=8192 scripts/build.js ../gamedata`. The build replaces `data/`, and it lists the icons without an image in `data/missing-icons.json`.
+3. Run `node scripts/check-data.js`.
+4. Commit `data/`.
 
 ## Edit articles
 

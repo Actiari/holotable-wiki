@@ -1,0 +1,97 @@
+name: Update game data
+
+# Rebuilds data/ from swgoh-utils/gamedata when that repository has a new commit, then commits the
+# result to main so GitHub Pages publishes it. Icons are not downloaded here (see the README).
+#
+# Run it by hand from the Actions tab. "Dry run" builds and checks without committing, and "Force"
+# rebuilds even when the game data has not changed.
+
+on:
+  schedule:
+    # Twice a day. A run that finds nothing new takes a few seconds.
+    - cron: '17 6,18 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the game data has not changed
+        type: boolean
+        default: false
+      dry_run:
+        description: Build and check only, without committing
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-game-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      UPSTREAM: https://github.com/swgoh-utils/gamedata.git
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Look for new game data
+        id: look
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          latest=$(git ls-remote "$UPSTREAM" HEAD | cut -f1)
+          if [ -z "$latest" ]; then
+            echo "::error::Could not read the latest commit of the game data repository."
+            exit 1
+          fi
+          current=$(node -p "require('./data/index.json').source?.commit ?? ''")
+          echo "The site data was built from: ${current:-unknown}"
+          echo "Latest game data commit:      $latest"
+          if [ "$latest" = "$current" ] && [ "$FORCE" != "true" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The game data has not changed since the last update (${latest:0:7})." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download the game data
+        if: steps.look.outputs.changed == 'true'
+        run: git clone --quiet --depth 1 "$UPSTREAM" "$RUNNER_TEMP/gamedata"
+
+      - name: Rebuild data/ and check it
+        if: steps.look.outputs.changed == 'true'
+        run: |
+          cp data/index.json "$RUNNER_TEMP/previous-index.json"
+          export GAMEDATA_COMMIT=$(git -C "$RUNNER_TEMP/gamedata" rev-parse HEAD)
+          node --max-old-space-size=8192 scripts/build.js "$RUNNER_TEMP/gamedata"
+          node scripts/check-data.js "$RUNNER_TEMP/previous-index.json" "$RUNNER_TEMP/summary.txt"
+          cat "$RUNNER_TEMP/summary.txt" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit the new data
+        if: steps.look.outputs.changed == 'true'
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          git add -A data
+          git diff --cached --stat | tail -n 15
+          if git diff --cached --quiet; then
+            echo "The rebuild produced the same files, so there is nothing to commit."
+            exit 0
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run, so nothing was committed."
+            exit 0
+          fi
+          version=$(node -p "require('./data/index.json').version")
+          { echo "Update game data to $version"; echo; cat "$RUNNER_TEMP/summary.txt"; } > "$RUNNER_TEMP/message.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -F "$RUNNER_TEMP/message.txt"
+          git push origin HEAD:main

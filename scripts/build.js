@@ -2,6 +2,7 @@
 // Usage: node scripts/build.js <gamedata folder>
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
+const { execFileSync } = require('child_process');
 const SRC = process.argv[2];
 if (!SRC) { console.error('Usage: node scripts/build.js <gamedata folder>'); process.exit(1); }
 const OUT = path.join(__dirname, '..', 'data');
@@ -329,6 +330,7 @@ const pretty = v => { const s = JSON.stringify(v, null, 1) || ''; return s.lengt
 const datasets = [];
 for (const file of fs.readdirSync(SRC).sort()) {
   if (!/\.json(\.br)?$/.test(file) || file === 'loc.json') continue;
+  if (/^Loc_/.test(file) && !/^Loc_ENG_US\./.test(file)) continue; // other languages repeat the same keys
   if (file.endsWith('.br') && fs.existsSync(path.join(SRC, file.slice(0, -3)))) continue;
   const base = file.replace(/\.br$/, '');
   let d;
@@ -356,7 +358,19 @@ for (const file of fs.readdirSync(SRC).sort()) {
 write('datasets.json', datasets);
 
 const version = load('allVersions.json')['units.json.br'] || '';
-write('index.json', { built: new Date().toISOString().slice(0, 10), version, units: index, tables, legends, files: datasets.map(d => d.file) });
+// The commit of the data repository that this build used. The update workflow compares it with the
+// latest commit to decide whether to rebuild. It comes from GAMEDATA_COMMIT or, for a git checkout, from git.
+const commit = process.env.GAMEDATA_COMMIT || (() => {
+  if (!fs.existsSync(path.join(SRC, '.git'))) return '';
+  try { return execFileSync('git', ['-C', SRC, 'rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; }
+})();
+write('index.json', {
+  built: new Date().toISOString().slice(0, 10), version, source: { repo: 'swgoh-utils/gamedata', commit },
+  units: index, tables, legends, files: datasets.map(d => d.file),
+});
 write('icons.json', [...icons].sort());
+// Icons that the data refers to but that have no image in img/. The site shows a plain placeholder for them.
+const IMG = path.join(__dirname, '..', 'img');
+write('missing-icons.json', [...icons].filter(n => !fs.existsSync(path.join(IMG, `${n}.webp`))).sort());
 console.log(`units ${index.length} (ships ${index.filter(u => u.ship).length}), tables ${tables.length}, icons ${icons.size}, datasets ${datasets.length}`);
 for (const x of tables) console.log(' ', x.id, x.count);
