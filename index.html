@@ -4,31 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Holotable Wiki</title>
-<meta name="description" content="Unofficial community wiki for Star Wars: Galaxy of Heroes, generated from game data.">
+<meta name="description" content="Unofficial community wiki for Star Wars: Galaxy of Heroes, built from the game's data.">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/style.css">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="stylesheet" href="assets/style.css?v=6">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="top">
-  <button id="menu" class="btn menu" aria-expanded="false" aria-controls="nav">Menu</button>
-  <a class="brand" href="#/"><img src="assets/logo.svg" alt="" width="30" height="30"><span>Holotable Wiki</span></a>
-  <div class="search" role="search">
-    <label for="q" class="sr">Search the wiki</label>
-    <input id="q" type="search" autocomplete="off" placeholder="Search units, gear, guides…  ( / )" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
-    <ul id="results" role="listbox" hidden></ul>
+<a class="skip" href="#content">Skip to content</a>
+<div id="wiki">
+  <div id="mbar"><button id="menu" aria-expanded="false" aria-controls="panel">Menu</button><a href="#/">Holotable Wiki</a></div>
+  <div id="p-logo"><a href="#/" aria-label="Holotable Wiki, main page"><img src="assets/logo.svg" alt="" width="134" height="134"></a></div>
+  <div id="p-personal"></div>
+  <div id="head">
+    <ul class="tabs" id="tabs-left" aria-label="Namespaces"></ul>
+    <ul class="tabs" id="tabs-right" aria-label="Views"></ul>
+    <form id="search" role="search" action="#/search">
+      <label for="q" class="sr">Search Holotable Wiki</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Search Holotable Wiki" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+      <button type="submit">Search</button>
+      <ul id="results" role="listbox" hidden></ul>
+    </form>
   </div>
-  <button id="theme" class="btn">Theme</button>
-</header>
-<div class="shell">
-  <nav id="nav" class="side" aria-label="Wiki sections"></nav>
-  <main id="main" tabindex="-1"><p>Loading…</p></main>
+  <nav id="panel" aria-label="Site"></nav>
+  <main id="content" tabindex="-1"><noscript><p>This wiki needs JavaScript to show its pages.</p></noscript><p>Loading…</p></main>
+  <footer id="footer"></footer>
 </div>
-<footer class="foot">
-  <p><strong>Holotable Wiki is an unofficial fan project.</strong> It is not affiliated with or endorsed by Electronic Arts, Capital Games or Lucasfilm. Star Wars: Galaxy of Heroes, its text and its images belong to their owners.</p>
-  <p id="build"></p>
-</footer>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=6"></script>
 </body>
 </html>

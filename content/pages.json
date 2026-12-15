@@ -1,0 +1,12 @@
+[
+  { "slug": "beginner", "title": "Getting started", "summary": "How progression works and where to begin." },
+  { "slug": "game-modes", "title": "Game modes", "summary": "Campaigns, arenas, guild modes and other content." },
+  { "slug": "raids", "title": "Raids", "summary": "Guild raids, tiers and entry requirements." },
+  { "slug": "eras", "title": "Eras", "summary": "Seasonal content blocks and their units." },
+  { "slug": "mods", "title": "Mods", "summary": "Mod shapes, primary stats and sets." },
+  { "slug": "datacrons", "title": "Datacrons", "summary": "Temporary bonus items and their levels." },
+  { "slug": "gear-and-relics", "title": "Gear and relics", "summary": "Gear tiers and relic levels." },
+  { "slug": "glossary", "title": "Glossary", "summary": "Abbreviations and terms used by players." },
+  { "slug": "contributing", "title": "Help:Editing", "summary": "How to change a page.", "group": "project" },
+  { "slug": "about", "title": "Holotable Wiki:About", "summary": "Sources, privacy and disclaimers.", "group": "project" }
+]

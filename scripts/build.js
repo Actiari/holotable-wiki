@@ -174,7 +174,8 @@ for (const u of playable) {
   write(`units/${id}.json`, {
     id, name: t(u.nameKey), ship: u.combatType === 2, align, roles, tags, img,
     description: t(u.descKey),
-    speed: speed ? Math.round(Number(speed.statValueDecimal) / 10000) : 0,
+    // Galactic Legends use a different stat scale in the data (about 3x), so no speed is shown for them.
+    speed: speed && !isLegend ? Math.round(Number(speed.statValueDecimal) / 10000) : 0,
     abilities: ab,
     crew: (u.crew || []).map(c => c.unitId),
     gear: gear.map((items, i) => ({ tier: i + 1, items })).filter(g => g.items.length),
