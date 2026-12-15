@@ -1,18 +1,34 @@
-# Datacron guide
+# Datacrons
 
-Datacrons are temporary bonuses that come in monthly sets and expire. They have 9 levels.
+**Datacrons** are temporary bonus items. They are released in numbered sets, and each set expires after a fixed date. A datacron has nine levels.[^data]
 
-| Level | What you get |
+## Levels
+
+The kind of bonus depends on the level.[^gac]
+
+| Level | Bonus |
 |---|---|
-| 1, 2, 4, 5, 7, 8 | A stat bonus |
+| 1, 2, 4, 5, 7 and 8 | A stat bonus |
 | 3 | An alignment bonus |
 | 6 | A faction bonus |
 | 9 | A character bonus |
 
-See every [datacron set](#/table/datacron-sets) and every [ability bonus](#/table/datacron-bonuses).
+The ability bonuses that level 9 datacrons can give are listed in the [[Datacron ability bonuses]] table.
 
-## Advice
+## Sets
 
-A common approach is to take new datacrons to level 3, keep the promising ones and push those to 9.
+The game data lists ten sets, the newest being Set 38, "Order and Obsession", which expires on 18 March 2027. Every set is in the [[Datacron sets]] table with its expiry date.
 
-Source: [GAC Film Room](https://gacfilmroom.com/guides/how-i-do-datacrons/).
+## Strategy
+
+A common approach is to raise new datacrons to level 3 and then keep the promising ones and raise those to level 9.[^gac]
+
+## See also
+
+- [[Mods]]
+- [[Game modes]]
+
+[^data]: Game data, [[datacronSet.json]].
+[^gac]: ["How I do datacrons"](https://gacfilmroom.com/guides/how-i-do-datacrons/), GAC Film Room.
+
+[[Category:Articles]]

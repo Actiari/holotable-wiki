@@ -16,10 +16,13 @@ const main = $('#content');
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const joinList = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 
+// Data files are cached by the browser for several minutes, so each fetch carries the version
+// from this script's own address (assets/app.js?v=N). Bumping it in index.html refreshes all data.
+const BUILD = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '';
 const cache = new Map();
 function get(url, type = 'json') {
   if (!cache.has(url)) {
-    cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r[type](); })
+    cache.set(url, fetch(BUILD ? `${url}?v=${BUILD}` : url).then(r => { if (!r.ok) throw new Error(r.status); return r[type](); })
       .catch(e => { cache.delete(url); throw e; }));
   }
   return cache.get(url);
@@ -64,6 +67,7 @@ function buildIndexes() {
   [['Main page', '#/'], ['Characters', '#/characters'], ['Ships', '#/ships'], ['Galactic Legends', '#/legends'],
     ['Galactic Legend', '#/legends'], ['Game data', '#/data'], ['Categories', '#/categories'], ['All pages', '#/all']].forEach(([t, to]) => put(t, to));
   ARTICLES.forEach(a => put(a.title, `#/guide/${a.slug}`));
+  (DB.files || []).forEach(f => put(f, `#/data/${enc(f)}`));
   DB.tables.forEach(t => put(t.title, `#/table/${t.id}`));
   [...DB.units].sort((a, b) => a.ship - b.ship).forEach(u => put(u.n, `#/unit/${u.id}`));
 }
@@ -79,6 +83,7 @@ function inline(raw, ctx) {
   const hold = [];
   const keep = html => `\u0000${hold.push(html) - 1}\u0000`;
   let s = raw
+    .replace(/`([^`]+)`/g, (m, code) => keep(`<code>${esc(code)}</code>`))
     .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, target, label) => {
       const r = resolve(target);
       return keep(`<a href="${esc(r.to)}"${r.ok ? '' : ' class="new"'}>${esc(label || target.replace(/^category:/i, ''))}</a>`);
@@ -87,7 +92,6 @@ function inline(raw, ctx) {
     .replace(/\[([^\]]+)\]\(((?:https?:\/\/|#\/)[^)\s]+)\)/g, (m, label, url) =>
       keep(`<a href="${esc(url)}"${url.startsWith('http') ? ' class="external" rel="noopener"' : ''}>${esc(label)}</a>`));
   s = esc(s)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/(^|[^*])\*([^*]+)\*/g, '$1<i>$2</i>');
   return s.replace(/\u0000(\d+)\u0000/g, (m, i) => hold[i]);
@@ -155,7 +159,7 @@ function markdown(src) {
     if (/^---+\s*$/.test(line)) { html += '<hr>'; i++; continue; }
     if (/^\|/.test(line)) {
       const rows = [];
-      while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++].replace(/^\||\|\s*$/g, '').split('|').map(c => c.trim()));
+      while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++].replace(/^\||\|\s*$/g, '').split(/(?<!\\)\|/).map(c => c.trim().replace(/\\\|/g, '|')));
       const [head, sep, ...body] = rows;
       const align = (sep || []).map(c => (/^:-+:$/.test(c) ? 'center' : /-:$/.test(c) ? 'right' : ''));
       const td = (tag, c, j) => `<${tag}${align[j] ? ` style="text-align:${align[j]}"` : ''}>${inline(c, ctx)}</${tag}>`;
@@ -272,6 +276,11 @@ function dataTable(o) {
   const size = o.pageSize || 100;
   const textOf = c => (c && typeof c === 'object' ? c.t : String(c ?? ''));
   const cells = o.items.map(o.cells);
+  // When none of a column's icons could be extracted, leave them out instead of drawing empty squares.
+  (o.columns || []).forEach((_, j) => {
+    const withImg = cells.filter(r => r[j] && typeof r[j] === 'object' && r[j].img !== undefined);
+    if (withImg.length && !withImg.some(r => hasIcon(r[j].img))) withImg.forEach(r => { r[j] = { ...r[j], img: undefined }; });
+  });
   const texts = cells.map(r => r.map(textOf));
   const keys = texts.map(r => r.map(t => t.replace(/(\d),(?=\d{3}\b)/g, '$1')));
   const hay = (o.search ? o.items.map(o.search) : texts.map(r => r.join(' '))).map(s => s.toLowerCase());
@@ -481,33 +490,41 @@ async function dataPage(file) {
   const docs = await get('content/data-files.json').catch(() => ({}));
   const d = file && sets.find(x => x.file === file);
   if (file && !d) throw new Error('missing');
+  const format = x => ({ list: 'List', map: 'Map', string: 'Text' }[x.kind] || x.kind);
   if (!d) {
     const grid = dataTable({
       items: sets, sort: [0, 1], pageSize: 200,
-      columns: ['File', 'Records', 'Description'],
-      cells: x => [{ t: x.file, to: `#/data/${enc(x.file)}` }, x.count, docs[x.file] || ''],
+      columns: ['File', 'Format', 'Entries', 'Description'],
+      cells: x => [{ t: x.file, to: `#/data/${enc(x.file)}` }, format(x), x.count, docs[x.file] || ''],
     });
     return {
       title: 'Game data', read: '#/data', nav: '#/data', toc: false, after: grid.after, cats: ['Game data'],
-      html: `<p>The game's configuration is published as a set of JSON files in the <a class="external" href="${SOURCE}">swgoh-utils/gamedata</a> repository. This wiki is built from ${sets.length} of them. The table lists each file with its record count; open one to see its fields and a sample record.</p>
+      html: `<p>The game's configuration is published as a set of JSON files in the <a class="external" href="${SOURCE}">swgoh-utils/gamedata</a> repository. This wiki is built from ${sets.length} of them. The table lists each file with its format and a description. Open a file to see its fields and a sample.</p>
+        <p>Most files are lists of records. Some are maps of names to values, and two hold a single text value. The entries column counts records in a list and keys in a map.</p>
         <p>Text such as unit names is not stored in these files. They hold translation keys instead, which are resolved with <code>Loc_ENG_US.txt.json</code>. Many files refer to each other by ID. For example, a unit in <code>units.json</code> lists skill IDs that are defined in <code>skill.json</code>, and each skill points to an ability in <code>ability.json</code>.</p>${grid.html}`,
     };
   }
-  let typed = '';
-  try {
-    const rec = JSON.parse(d.sample);
-    const kind = v => (Array.isArray(v) ? `list (${v.length})` : v === null ? 'empty' : typeof v === 'object' ? 'object' : typeof v);
-    const example = v => { const s = typeof v === 'object' ? JSON.stringify(v) : String(v); return s.length > 70 ? `${s.slice(0, 70)}...` : s; };
-    typed = `<h2>Fields</h2><p>Types and example values come from the first record.</p><div class="tablewrap"><table class="wikitable"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Example</th></tr></thead><tbody>
-      ${Object.entries(rec).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td>${kind(v)}</td><td><code>${esc(example(v))}</code></td></tr>`).join('')}</tbody></table></div>`;
-  } catch {
-    typed = d.fields.length ? `<h2>Fields</h2><ul class="catcols">${d.fields.map(f => `<li><code>${esc(f)}</code></li>`).join('')}</ul>` : '';
+  const what = d.kind === 'list' ? `a list of ${nf(d.count)} ${d.count === 1 ? 'record' : 'records'}` : d.kind === 'map' ? `a map with ${nf(d.count)} keys` : 'a single text value';
+  let body = '';
+  if (d.kind === 'list') {
+    try {
+      const rec = JSON.parse(d.sample);
+      const kind = v => (Array.isArray(v) ? `list (${v.length})` : v === null ? 'empty' : typeof v === 'object' ? 'object' : typeof v);
+      const example = v => { const t = typeof v === 'object' ? JSON.stringify(v) : String(v); return t.length > 70 ? `${t.slice(0, 70)}...` : t; };
+      body += `<h2>Fields</h2><p>Types and example values come from the first record.</p><div class="tablewrap"><table class="wikitable"><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Example</th></tr></thead><tbody>
+        ${Object.entries(rec).map(([k, v]) => `<tr><td><code>${esc(k)}</code></td><td>${kind(v)}</td><td><code>${esc(example(v))}</code></td></tr>`).join('')}</tbody></table></div>`;
+    } catch {
+      if (d.fields.length) body += `<h2>Fields</h2><div class="catcols"><ul>${d.fields.map(f => `<li><code>${esc(f)}</code></li>`).join('')}</ul></div>`;
+    }
+  } else if (d.sections.some(x => x.size !== null)) {
+    body += `<h2>Sections</h2><div class="tablewrap"><table class="wikitable"><thead><tr><th scope="col">Key</th><th scope="col">Type</th><th scope="col">Size</th></tr></thead><tbody>
+      ${d.sections.map(x => `<tr><td><code>${esc(x.key)}</code></td><td>${esc(x.type)}</td><td class="num">${x.size === null ? '' : nf(x.size)}</td></tr>`).join('')}</tbody></table></div>`;
   }
+  body += `<h2>${d.kind === 'list' ? 'Sample record' : 'Sample'}</h2><pre>${esc(d.sample)}</pre>`;
+  if (d.named.length) body += `<h2>Named records</h2><p>Records that carry a name, up to 400.</p><div class="catcols"><ul>${d.named.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>`;
   return {
-    title: d.file, sub: `From ${SITE}. Game data file`, read: `#/data/${enc(d.file)}`, nav: '#/data', source: `${SOURCE}`, cats: ['Game data'],
-    html: `<p><code>${esc(d.file)}</code> has ${nf(d.count)} records. ${esc(docs[d.file] || '')} See also <a href="#/data">Game data</a>.</p>${typed}
-      <h2>Sample record</h2><pre>${esc(d.sample)}</pre>
-      ${d.named.length ? `<h2>Named records</h2><p>Records that carry a name, up to 400.</p><ul class="catcols">${d.named.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`,
+    title: d.file, read: `#/data/${enc(d.file)}`, nav: '#/data', source: SOURCE, cats: ['Game data'],
+    html: `<p><code>${esc(d.file)}</code> is ${what}.${d.version ? ` It was last changed in game data version ${esc(d.version)}.` : ''} ${esc(docs[d.file] || '')}</p><p class="hatnote">See also: <a href="#/data">Game data</a></p>${body}`,
   };
 }
 
@@ -652,6 +669,7 @@ async function route() {
     result = { title: 'Page not found', cats: [], toc: false, special: true, html: `${mbox('There is no page at this address.')}<p>Try the search box, or go to the <a href="#/">main page</a> or <a href="#/all">all pages</a>.</p>` };
   }
   if (mine !== turn) return;
+  if (page !== 'search' && document.activeElement !== $('#q')) $('#q').value = '';
   show(result);
 }
 

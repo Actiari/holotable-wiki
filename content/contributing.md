@@ -1,22 +1,46 @@
-# How to edit
+# Help:Editing
 
-Anyone with a free GitHub account can suggest a change. A maintainer reviews it before it goes live.
+Holotable Wiki is edited on GitHub. Anyone with a free GitHub account can propose a change, and a maintainer reviews it before it appears on the site. This page explains how.
 
-1. Open the page you want to change.
-2. Choose **Edit this page on GitHub**, or **Add notes** on a unit page.
-3. Make your change. GitHub will offer to create a fork and a pull request.
-4. Describe what you changed and where the information came from.
+## Editing an article
 
-## Formatting
+1. Open the page and choose **Edit** at the top. For an article this opens the Markdown file in `content/`.
+2. Change the text. GitHub offers to create a fork and a pull request for you.
+3. Describe the change and its source in the pull request.
 
-Pages are Markdown. `[[Unit Name]]` links to a unit page, for example `[[Lord Vader]]`.
+Changes are visible on the site a few minutes after they are merged.
 
-## Rules
+## Adding notes to a unit
 
-- Write in your own words. Do not copy other sites.
-- Give a source for numbers that can change.
-- Do not add guides for hacks, exploits or account selling.
+Unit pages are generated from game data and cannot be edited by hand. Each has a Notes section instead. Choose **Add notes** on the unit page, or **Edit notes** if some exist. The text goes in `content/units/<ID>.md`, where the ID is the unit's game ID shown in its infobox, for example `LORDVADER.md`. Notes are never overwritten when the data is rebuilt.
+
+## Creating a page
+
+Create a Markdown file in `content/` with a first line of `# Title`. The page is then reachable at `#/guide/<file name>`. To list it in the sidebar, the main page and search, add an entry to `content/pages.json`. A red link to a page that does not exist leads to a form for creating it.
+
+## Markup
+
+| Markup | Result |
+|---|---|
+| `## Heading` | A section heading. `###` makes a subsection. |
+| `**bold**`, `*italic*` | **Bold** and *italic* text. |
+| `[[Lord Vader]]` | A link to a page. A unit, article or table name works. |
+| `[[Lord Vader\|LV]]` | A link with other text. |
+| `[text](https://example.com)` | An external link. |
+| `- item` and `1. item` | Bulleted and numbered lists. Indent for a sublist. |
+| `Text[^1]` and `[^1]: Source` | A footnote. References are gathered at the bottom. |
+| `[[Category:Articles]]` | Puts the page in a category. |
+| `Main article: [[Raids]]` | A note under a heading that points to a fuller page. |
+
+## Style
+
+- Write in the third person and in your own words. Do not copy text from other sites.
+- Give a source for numbers that can change, with a footnote.
+- Say "as of" and a month for facts that change with updates.
+- Keep to what the game does. Do not add pages about exploits, hacks or account sales.
 
 ## Generated pages
 
-Unit pages and tables are built from game data, so fix those in `scripts/build.js`. Community notes are safe to edit and are never overwritten.
+Unit pages, tables and the game data pages are built from the game data by `scripts/build.js`. Errors in them are fixed in that script, so report them as [issues](https://github.com/Actiari/holotable-wiki/issues).
+
+[[Category:Project pages]]

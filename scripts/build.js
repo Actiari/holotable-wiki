@@ -229,11 +229,11 @@ table('requirements', 'Farming', 'Unlock requirements', 'What the Journey Guide 
   Object.entries(unlock).flatMap(([id, list]) => list.map(r => [unitCell(id), unitCell(r.id), r.type === 'relic' ? 'Relic ' + r.value : r.type === 'gear' ? 'Gear ' + r.value : r.value + ' stars'])));
 
 // Mods
-table('mod-sets', 'Mods', 'Mod sets', 'Set sizes and bonuses read from the game data (the max-level value is for fully levelled mods).',
-  ['Set', 'Pieces', 'Bonus', 'Max-level bonus'],
+table('mod-sets', 'Mods', 'Mod sets', 'Set sizes and bonuses as listed in the game data. The data also has a max-level bonus, which equals the normal bonus for every set.',
+  ['Set', 'Pieces', 'Bonus'],
   sets.map(s => {
     const f = b => `+${+(Number(b.stat.statValueDecimal) / 100).toFixed(2)}%`;
-    return [{ t: setName.get(String(s.id)), img: icon(s.icon) }, String(s.setCount), f(s.completeBonus), f(s.maxLevelBonus)];
+    return [{ t: setName.get(String(s.id)), img: icon(s.icon) }, String(s.setCount), f(s.completeBonus)];
   }));
 
 // Datacrons
@@ -265,7 +265,7 @@ table('datacron-bonuses', 'Datacrons', 'Datacron ability bonuses', 'The alignmen
 
 // Raids, territory modes
 const raids = load('guildRaid.json');
-table('raids', 'Guild', 'Raids', 'Every guild raid defined in the data.', ['Raid', 'Tagline', 'Description'],
+table('raids', 'Guild', 'List of raids', 'Every guild raid defined in the data.', ['Raid', 'Tagline', 'Description'],
   raids.map(r => [{ t: t(r.nameKey), img: icon(r.portraitIcon) }, t(r.summaryKey), t(r.descKey)]));
 
 const tbs = load('territoryBattleDefinition.json');
@@ -303,7 +303,7 @@ table('consumables', 'Conquest', 'Conquest consumables', 'Stims, med packs and b
 // Eras
 const eras = load('eraDefinition.json');
 const day = ms => new Date(+ms).toISOString().slice(0, 10);
-table('eras', 'Eras', 'Eras', 'Era dates and the units tied to each.', ['Era', 'Starts', 'Ends', 'Era units', 'Loaned units'],
+table('eras', 'Eras', 'List of eras', 'Era dates and the units tied to each.', ['Era', 'Starts', 'Ends', 'Era units', 'Loaned units'],
   [...eras].sort((a, b) => b.startTimeMs - a.startTimeMs).map(e => [t(e.nameKey), day(e.startTimeMs), day(e.endTimeMs),
     (e.eraUnitId || []).map(uname).join(', '), (e.loanedUnit || []).map(l => uname(l.id)).join(', ')]));
 
@@ -320,6 +320,12 @@ table('lightspeed', 'Items', 'Lightspeed tokens', 'Tokens that upgrade a unit di
   load('lightspeedToken.json').filter(x => t(x.nameKey)).map(x => [t(x.nameKey), t(x.descriptionKey)]));
 
 /* ---------- every file in gamedata ---------- */
+// Files are wrapped as {version, data}. data is usually a list of records, but can also be
+// a map (name -> value or record) or a single text value, so each file is described by its shape.
+const versions = load('allVersions.json');
+const kindOf = v => (Array.isArray(v) ? 'list' : v === null ? 'empty' : typeof v === 'object' ? 'map' : typeof v);
+const size = v => (Array.isArray(v) ? v.length : v && typeof v === 'object' ? Object.keys(v).length : null);
+const pretty = v => { const s = JSON.stringify(v, null, 1) || ''; return s.length > 2500 ? s.slice(0, 2500) + '\n… (cut)' : s; };
 const datasets = [];
 for (const file of fs.readdirSync(SRC).sort()) {
   if (!/\.json(\.br)?$/.test(file) || file === 'loc.json') continue;
@@ -327,23 +333,30 @@ for (const file of fs.readdirSync(SRC).sort()) {
   const base = file.replace(/\.br$/, '');
   let d;
   try { d = load(base); } catch (e) { continue; }
-  const rows = Array.isArray(d) ? d : Object.values(d);
-  const first = rows.find(r => r && typeof r === 'object') || rows[0];
-  const fields = first && typeof first === 'object' && !Array.isArray(first) ? Object.keys(first) : [];
-  const named = [];
-  if (Array.isArray(d)) for (const r of d) {
-    const name = r && t(r.nameKey);
-    if (name && !named.includes(name)) named.push(name);
-    if (named.length >= 400) break;
+  const kind = kindOf(d);
+  const entry = { file: base, kind, count: size(d) ?? 1, version: String(versions[file] || versions[base] || '').split(':')[0], fields: [], sample: '', named: [], sections: [] };
+  if (kind === 'list') {
+    const first = d.find(r => r && typeof r === 'object') || d[0];
+    entry.fields = first && typeof first === 'object' && !Array.isArray(first) ? Object.keys(first).slice(0, 60) : [];
+    entry.sample = pretty(first);
+    for (const r of d) {
+      const name = r && t(r.nameKey);
+      if (name && !entry.named.includes(name)) entry.named.push(name);
+      if (entry.named.length >= 400) break;
+    }
+  } else if (kind === 'map') {
+    const keys = Object.keys(d);
+    entry.sample = pretty(Object.fromEntries(keys.slice(0, 6).map(k => [k, d[k]])));
+    if (keys.length <= 150) entry.sections = keys.map(k => ({ key: k, type: kindOf(d[k]), size: size(d[k]) }));
+  } else {
+    entry.sample = pretty(d);
   }
-  let sample = JSON.stringify(first, null, 1) || '';
-  if (sample.length > 2500) sample = sample.slice(0, 2500) + '\n… (cut)';
-  datasets.push({ file: base, count: rows.length, fields: fields.slice(0, 60), sample, named });
+  datasets.push(entry);
 }
 write('datasets.json', datasets);
 
 const version = load('allVersions.json')['units.json.br'] || '';
-write('index.json', { built: new Date().toISOString().slice(0, 10), version, units: index, tables, legends });
+write('index.json', { built: new Date().toISOString().slice(0, 10), version, units: index, tables, legends, files: datasets.map(d => d.file) });
 write('icons.json', [...icons].sort());
 console.log(`units ${index.length} (ships ${index.filter(u => u.ship).length}), tables ${tables.length}, icons ${icons.size}, datasets ${datasets.length}`);
 for (const x of tables) console.log(' ', x.id, x.count);

@@ -1,33 +1,40 @@
-# Beginner guide
+# Getting started
 
-*Game facts below were checked in December 2026. The advice is a starting point, not a rule.*
+**Star Wars: Galaxy of Heroes** is a turn-based collection game developed by Capital Games and published by Electronic Arts.[^wiki] Players collect characters and ships, upgrade them, and field them in squads against computer-controlled and player-built opponents. This article describes how progression works. Figures are as of December 2026.
 
-## What you are doing
+## Squads and turn order
 
-Star Wars: Galaxy of Heroes is a turn-based collection game. You collect characters and ships, build squads of up to 5 units (a 6th can join as an ally or summon), and upgrade them. Turn order is driven by Speed.
+A squad has up to five units. A sixth can take part as an ally or a summoned unit. The order of turns in a battle is set by the Speed stat: a unit with higher Speed acts more often. For that reason Speed is the most discussed stat in the game.
 
-## The upgrade ladder
+## Progression
 
-| Step | Maximum | Notes |
+Characters are improved along five tracks. Ships use only the first two.
+
+| Track | Maximum | Notes |
 |---|---|---|
-| Level | 85 | Uses training droids and credits |
-| Stars | 7 | Needs shards of that unit |
-| Gear | Gear 13 | Characters only; see [Gear](#/table/gear) |
-| Relic | Relic 10 | Starts after Gear 13 |
-| Mods | 6 per character | Unlock at player level 50; see the [mod guide](#/guide/mods) |
+| Level | 85 | Raised with training droids and credits. The highest-tier pieces in the [[Gear]] table require level 85.[^data] |
+| Star level | 7 | Raised with shards of the unit itself. |
+| Gear | Gear 13 | Characters only. Each tier has six slots. See [[Gear and relics]]. |
+| Relic | Relic 10 | Characters only. Available after Gear 13. |
+| Mods | 6 per character | Unlocked at player level 50. See [[Mods]]. |
 
-## Good habits
+## Obtaining units
 
-- Spend your energy every day. Unspent energy stops regenerating once full.
-- Join a guild early. Guilds hold up to 50 players and unlock raids, Territory Battles and Territory War.
-- Pick one team and finish it before starting the next. Five half-built squads win less than one complete one.
-- Put Speed first on mods.
-- Before farming a unit, open its page and check **Needed to unlock**. Units that feed several events are worth more.
+Most units are obtained by collecting shards. The Acquisition section of each unit page lists the campaign battles that drop its shards, and the [[Farming nodes]] table lists every battle with its energy cost. Units that no campaign battle drops come from other sources, such as events and stores. That information is not in the game data and is not covered by the unit pages.
 
-## Long-term goal
+[[Galactic Legends]] are unlocked in a different way. Each has a Journey Guide event that requires a list of other units at set star, gear or relic levels.
 
-Galactic Legends are the strongest units in the game. Each has a long list of requirements. Open the [Galactic Legends](#/legends) page, pick one, and tick off what you already own.
+## Guilds
 
-## Where to farm
+A guild holds up to 50 players. Guilds give access to raids, Territory Battles and Territory War. See [[Game modes]].
 
-Every unit page lists the campaign battles that drop its shards. The [farming nodes table](#/table/nodes) lists every battle with its energy cost. Stores and time-limited events are not in the game data, so check them in game too.
+## See also
+
+- [[Game modes]]
+- [[Gear and relics]]
+- [[Glossary]]
+
+[^wiki]: ["Star Wars: Galaxy of Heroes"](https://en.wikipedia.org/wiki/Star_Wars:_Galaxy_of_Heroes), Wikipedia.
+[^data]: Game data, [swgoh-utils/gamedata](https://github.com/swgoh-utils/gamedata), version 0.41.1.
+
+[[Category:Articles]]

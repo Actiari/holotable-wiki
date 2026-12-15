@@ -1,16 +1,29 @@
 # Eras
 
-Eras are seasonal blocks of content with their own new units, levels and battles. Dates and unit lists from the game data are in the [Eras table](#/table/eras).
+**Eras** are seasonal blocks of content with their own units, levels and battles. The game data defines four, listed in the [[List of eras]] table.
 
-## How Era units differ
+## Era units
 
-- They level with Era materials.
-- They do not use mods during their Era. They use **Overcharge** instead: you spend points from a shared pool on stats, and can respec for free.
-- Some Eras lend you units for a limited time.
+Units that belong to an Era differ from the rest of the roster in several ways.[^era]
 
-## Current: Era of Rogue One
+- They are levelled with Era materials.
+- They do not use mods during their Era. They use **Overcharge** instead: points from a shared pool are spent on stats, and the allocation can be changed at no cost.
+- Some Eras lend additional units to the player for a limited time.
 
-Runs from 17 November 2026 to 9 February 2027 in three episodes.
+## Eras in the game data
+
+| Era | Starts | Ends |
+|---|---|---|
+| Era of Rogue One | 17 November 2026 | 9 February 2027 |
+| Era of The Mandalorian and Grogu | 20 October 2026 | 17 November 2026 |
+| Era of Myths & Legends | 28 July 2026 | 20 October 2026 |
+| Era of New Republic | 5 May 2026 | 28 July 2026 |
+
+The unit lists for each Era are in the [[List of eras]] table.
+
+## Era of Rogue One
+
+The Era of Rogue One runs in three episodes.[^era]
 
 | Episode | Dates |
 |---|---|
@@ -18,4 +31,11 @@ Runs from 17 November 2026 to 9 February 2027 in three episodes.
 | 2 | 15 December 2026 to 12 January 2027 |
 | 3 | 12 January to 9 February 2027 |
 
-Sources: [StarWars-fans era page](https://starwars-fans.com/era-battles/), [November 2026 roundup](https://starwars-fans.com/2026/11/whats-new-in-star-wars-gaming-november-2026/).
+## See also
+
+- [[Raids]]
+- [[Game modes]]
+
+[^era]: ["Era battles"](https://starwars-fans.com/era-battles/), StarWars-fans. See also ["What's new in Star Wars gaming, November 2026"](https://starwars-fans.com/2026/11/whats-new-in-star-wars-gaming-november-2026/).
+
+[[Category:Articles]]

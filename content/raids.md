@@ -1,10 +1,12 @@
-# Raid guide
+# Raids
 
-The full list, with in-game descriptions, is in the [raids table](#/table/raids).
+**Raids** are guild events in which every member scores points against a boss encounter. The game data defines nine of them.
+
+Main article: [[List of raids]]
 
 ## Droid Destruction
 
-Launched 12 November 2026. It is the first raid built only around Era units, with 33 eligible units and eight tiers.
+Droid Destruction was released on 12 November 2026. It is the first raid built only around units from Eras. Thirty-three units are eligible, and the raid has eight tiers.[^dd] A unit must reach a minimum level to enter a tier, and each tier has a maximum score.
 
 | Tier | Minimum to enter | Maximum score |
 |---|---|---|
@@ -17,8 +19,16 @@ Launched 12 November 2026. It is the first raid built only around Era units, wit
 | 6 | Relic 9 | 2,700,000 |
 | 7 | Relic 10 | 3,600,000 |
 
-Source: [StarWars-fans raid guide](https://starwars-fans.com/video-games/galaxy-of-heroes/swgoh-raids/swgoh-droid-destruction-raid-guide/).
-
 ## Order 66
 
-Added in June 2025. It gives bonuses to Pirates, Jedi Vanguard, Dark Side Clone Troopers and Bad Batch. Source: [StarWars-fans](https://starwars-fans.com/video-games/galaxy-of-heroes/swgoh-raids/revenge-of-the-sith-raid/).
+The Order 66 raid was added in June 2025. It gives bonuses to units with the Pirate, Jedi Vanguard, Dark Side Clone Trooper and Bad Batch tags.[^o66]
+
+## See also
+
+- [[Game modes]]
+- [[Eras]]
+
+[^dd]: ["SWGOH Droid Destruction raid guide"](https://starwars-fans.com/video-games/galaxy-of-heroes/swgoh-raids/swgoh-droid-destruction-raid-guide/), StarWars-fans.
+[^o66]: ["Revenge of the Sith raid"](https://starwars-fans.com/video-games/galaxy-of-heroes/swgoh-raids/revenge-of-the-sith-raid/), StarWars-fans.
+
+[[Category:Articles]]
