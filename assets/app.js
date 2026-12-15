@@ -16,13 +16,19 @@ const main = $('#content');
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const joinList = a => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 
-// Data files are cached by the browser for several minutes, so each fetch carries the version
-// from this script's own address (assets/app.js?v=N). Bumping it in index.html refreshes all data.
+// The browser may keep a fetched file for several minutes, so a new deploy could mix old and new files.
+// Files in content/ carry the version from this script's own address (assets/app.js?v=N). data/index.json is
+// always revalidated, and every other file in data/ carries the commit the data was built from (DATA_V),
+// so an automatic data update is picked up as a whole.
 const BUILD = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || '';
+let DATA_V = '';
 const cache = new Map();
 function get(url, type = 'json') {
   if (!cache.has(url)) {
-    cache.set(url, fetch(BUILD ? `${url}?v=${BUILD}` : url).then(r => { if (!r.ok) throw new Error(r.status); return r[type](); })
+    const isIndex = url === 'data/index.json';
+    const token = url.startsWith('data/') ? DATA_V : BUILD;
+    cache.set(url, fetch(token && !isIndex ? `${url}?v=${token}` : url, isIndex ? { cache: 'no-cache' } : undefined)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r[type](); })
       .catch(e => { cache.delete(url); throw e; }));
   }
   return cache.get(url);
@@ -746,7 +752,9 @@ $('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); })
 
 (async () => {
   try {
-    [DB, GEAR, ARTICLES] = await Promise.all([get('data/index.json'), get('data/gear.json'), get('content/pages.json')]);
+    DB = await get('data/index.json');
+    DATA_V = (DB.source && DB.source.commit ? DB.source.commit.slice(0, 7) : DB.built) || '';
+    [GEAR, ARTICLES] = await Promise.all([get('data/gear.json'), get('content/pages.json')]);
     try { MISSING = new Set(await get('data/missing-icons.json')); } catch { /* none recorded */ }
   } catch {
     main.innerHTML = '<h1 id="firstHeading">The wiki data did not load</h1><div id="bodyContent"><p>Check your connection and reload the page. If you opened the file directly, serve the folder over HTTP instead.</p></div>';
